@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OG Group — מצגת משקיעים</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700;900&family=Heebo:wght@300;400;500;700&display=swap');
+
+  :root{
+    --cream:#F7F5F2; --cream-deep:#EFEBE4; --paper:#FBFAF8;
+    --navy:#071B3B; --navy-soft:#0E2547;
+    --gold:#C19A2E; --gold-bright:#D4AF37;
+    --ink:#1A2436; --muted:#5B6678; --faint:#8A93A4;
+    --line:rgba(7,27,59,0.12); --line-gold:rgba(193,154,46,0.35);
+    --display:'Frank Ruhl Libre',Georgia,serif;
+    --body:'Heebo',system-ui,sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;background:var(--cream-deep);}
+  body{font-family:var(--body);color:var(--ink);overflow:hidden;}
+
+  .deck{height:100vh;width:100vw;position:relative;}
+  .slide{
+    position:absolute;inset:0;display:flex;flex-direction:column;
+    padding:clamp(30px,5.4vw,82px);background:var(--cream);
+    opacity:0;visibility:hidden;transform:translateY(16px);
+    transition:opacity .65s ease,transform .65s ease,visibility .65s;
+    overflow:hidden;
+  }
+  .slide.active{opacity:1;visibility:visible;transform:translateY(0);}
+  .slide.active .reveal{animation:rise .75s cubic-bezier(.2,.7,.2,1) backwards;}
+  .slide.active .reveal:nth-child(1){animation-delay:.04s}
+  .slide.active .reveal:nth-child(2){animation-delay:.12s}
+  .slide.active .reveal:nth-child(3){animation-delay:.20s}
+  .slide.active .reveal:nth-child(4){animation-delay:.28s}
+  .slide.active .reveal:nth-child(5){animation-delay:.36s}
+  .slide.active .reveal:nth-child(6){animation-delay:.44s}
+  @keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+  .eyebrow{font-size:clamp(11px,1vw,13px);letter-spacing:.18em;color:var(--gold);font-weight:700;display:flex;align-items:center;gap:13px;}
+  .eyebrow::before{content:"";width:32px;height:2px;background:var(--gold);display:inline-block;}
+  h1,h2{font-family:var(--display);font-weight:700;line-height:1.12;letter-spacing:-0.01em;color:var(--navy);}
+
+  .slide-head h2{font-size:clamp(27px,4.2vw,54px);margin-top:18px;max-width:20ch;}
+  .slide-head .lead{margin-top:18px;color:var(--muted);font-size:clamp(15px,1.45vw,19px);font-weight:300;max-width:58ch;line-height:1.7;}
+  .body-zone{margin-top:auto;}
+
+  /* ===== COVER (1) ===== */
+  .cover{justify-content:center;align-items:center;text-align:center;
+    background:radial-gradient(120% 90% at 50% 0%, var(--paper) 0%, var(--cream) 55%, var(--cream-deep) 100%);}
+  .cover-rule{position:absolute;inset:clamp(18px,2.6vw,38px);border:1px solid var(--line-gold);pointer-events:none;}
+  .monogram{font-family:var(--display);font-weight:900;font-size:clamp(56px,10vw,128px);color:var(--gold);letter-spacing:.02em;line-height:1;position:relative;}
+  .monogram::after{content:"";display:block;width:58px;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:22px auto 0;}
+  .cover h1{font-size:clamp(29px,4.8vw,60px);margin-top:26px;max-width:19ch;}
+  .cover .sub{margin-top:20px;color:var(--muted);font-size:clamp(15px,1.55vw,20px);max-width:48ch;line-height:1.7;font-weight:300;}
+  .cover .meta{margin-top:44px;display:flex;gap:24px;align-items:center;font-size:12px;letter-spacing:.12em;color:var(--faint);font-weight:500;}
+  .cover .meta span{display:flex;align-items:center;gap:8px;}
+  .cover .meta i{width:5px;height:5px;border-radius:50%;background:var(--gold);display:inline-block;}
+
+  /* ===== generic cards ===== */
+  .card{border:1px solid var(--line);border-radius:6px;padding:clamp(20px,2.2vw,34px);background:var(--paper);box-shadow:0 8px 24px rgba(7,27,59,0.04);}
+  .card.dark{background:var(--navy);border-color:transparent;}
+
+  /* PROBLEM (2) */
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,2.6vw,44px);}
+  .pcard .tag{font-size:12px;letter-spacing:.12em;color:var(--gold);font-weight:700;}
+  .pcard h3{font-family:var(--display);font-weight:700;font-size:clamp(19px,2.1vw,27px);margin:12px 0 11px;color:var(--navy);line-height:1.25;}
+  .pcard.dark h3{color:var(--cream);} .pcard.dark .tag{color:var(--gold-bright);}
+  .pcard p{color:var(--muted);font-size:clamp(13px,1.25vw,16px);line-height:1.75;font-weight:300;}
+  .pcard.dark p{color:#A9B4C8;}
+  .pbridge{margin-top:30px;text-align:center;font-family:var(--display);font-size:clamp(18px,2vw,26px);color:var(--navy);font-weight:500;}
+  .pbridge b{color:var(--gold);font-weight:700;}
+
+  /* SOLUTION (3) — three audiences */
+  .triad{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2vw,28px);}
+  .tri{border:1px solid var(--line);border-radius:6px;padding:clamp(20px,2vw,30px);background:var(--paper);position:relative;}
+  .tri .ic{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--gold);display:flex;align-items:center;justify-content:center;color:var(--gold);margin-bottom:16px;}
+  .tri h3{font-family:var(--display);font-weight:700;color:var(--navy);font-size:clamp(18px,1.9vw,23px);margin-bottom:8px;}
+  .tri p{color:var(--muted);font-size:clamp(13px,1.2vw,15px);line-height:1.7;font-weight:300;}
+  .connector{margin-top:28px;text-align:center;color:var(--navy);font-family:var(--display);font-size:clamp(17px,1.9vw,24px);font-weight:500;}
+  .connector b{color:var(--gold);font-weight:700;}
+
+  /* MARKET (4) */
+  .market-wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(24px,3vw,56px);align-items:center;}
+  .zips{display:flex;flex-direction:column;gap:14px;}
+  .zip{display:flex;align-items:center;gap:18px;border-bottom:1px solid var(--line);padding-bottom:14px;}
+  .zip .code{font-family:var(--display);font-weight:900;font-size:clamp(26px,3.2vw,42px);color:var(--gold);direction:ltr;letter-spacing:.01em;min-width:2.6em;}
+  .zip .desc{color:var(--muted);font-size:clamp(13px,1.3vw,16px);font-weight:300;line-height:1.5;}
+  .zip .desc b{color:var(--navy);font-weight:500;display:block;font-size:1.05em;margin-bottom:2px;}
+  .market-why{background:var(--navy);border-radius:8px;padding:clamp(24px,2.6vw,40px);color:var(--cream);}
+  .market-why h3{font-family:var(--display);color:var(--gold-bright);font-size:clamp(18px,1.9vw,24px);margin-bottom:16px;}
+  .market-why ul{list-style:none;display:flex;flex-direction:column;gap:13px;}
+  .market-why li{padding-right:22px;position:relative;color:#C5CEDC;font-size:clamp(13px,1.25vw,15.5px);line-height:1.6;font-weight:300;}
+  .market-why li::before{content:"";position:absolute;right:0;top:9px;width:7px;height:7px;background:var(--gold);border-radius:50%;}
+
+  /* HOW IT WORKS (5) — process */
+  .flow{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(10px,1.2vw,18px);position:relative;}
+  .step{position:relative;}
+  .step .n{font-family:var(--display);font-weight:900;font-size:clamp(20px,2.2vw,30px);color:var(--gold);direction:ltr;}
+  .step .ttl{font-weight:700;color:var(--navy);font-size:clamp(13px,1.2vw,16px);margin:8px 0 6px;}
+  .step .d{color:var(--muted);font-size:clamp(11.5px,1.05vw,13.5px);line-height:1.55;font-weight:300;}
+  .step::after{content:"";position:absolute;top:14px;left:-9px;width:18px;height:1px;background:var(--line-gold);}
+  .step:first-child::after{display:none;}
+  .flow-note{margin-top:30px;color:var(--muted);font-size:clamp(13px,1.3vw,16px);font-weight:300;text-align:center;line-height:1.7;}
+  .flow-note b{color:var(--navy);font-weight:500;}
+
+  /* SYSTEMS / MOAT (6) */
+  .sys-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(16px,2vw,26px);}
+  .sys{border:1px solid var(--line);border-radius:6px;padding:clamp(18px,2vw,28px);background:var(--paper);display:flex;gap:18px;align-items:flex-start;}
+  .sys .ic{flex:0 0 auto;width:40px;height:40px;border-radius:8px;background:var(--navy);color:var(--gold-bright);display:flex;align-items:center;justify-content:center;}
+  .sys h3{font-family:var(--display);font-weight:700;color:var(--navy);font-size:clamp(16px,1.7vw,21px);margin-bottom:6px;}
+  .sys p{color:var(--muted);font-size:clamp(12.5px,1.15vw,14.5px);line-height:1.65;font-weight:300;}
+  .moat-tag{display:inline-block;margin-top:24px;align-self:center;color:var(--gold);font-weight:700;font-size:clamp(13px,1.3vw,16px);letter-spacing:.04em;border-top:1px solid var(--line-gold);padding-top:18px;}
+
+  /* TRACTION (7) */
+  .trac-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2vw,28px);}
+  .trac{border:1px solid var(--line);border-radius:6px;padding:clamp(20px,2.1vw,32px);background:var(--paper);}
+  .trac .num{font-family:var(--display);font-weight:900;font-size:clamp(30px,4vw,52px);color:var(--navy);line-height:1;direction:ltr;}
+  .trac .num small{font-size:.42em;color:var(--gold);font-weight:700;}
+  .trac .lbl{margin-top:10px;color:var(--muted);font-size:clamp(13px,1.2vw,15px);font-weight:300;line-height:1.5;}
+  .trac-foot{margin-top:26px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;}
+  .chip{border:1px solid var(--line-gold);border-radius:100px;padding:8px 18px;color:var(--navy);font-size:clamp(12px,1.15vw,14px);font-weight:500;background:var(--paper);}
+  .chip i{color:var(--gold);font-style:normal;margin-left:6px;}
+
+  /* TEAM (8) */
+  .team-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,2.4vw,40px);}
+  .founder{border:1px solid var(--line);border-radius:8px;padding:clamp(22px,2.4vw,36px);background:var(--paper);}
+  .founder.placeholder{background:repeating-linear-gradient(135deg,var(--paper),var(--paper) 12px,#F3EFE8 12px,#F3EFE8 24px);border-style:dashed;border-color:var(--line-gold);}
+  .founder .role{color:var(--gold);font-weight:700;font-size:13px;letter-spacing:.08em;}
+  .founder h3{font-family:var(--display);font-weight:700;color:var(--navy);font-size:clamp(22px,2.4vw,32px);margin:6px 0 14px;}
+  .founder p{color:var(--muted);font-size:clamp(13px,1.25vw,15.5px);line-height:1.75;font-weight:300;}
+  .founder .ph-note{color:var(--faint);font-style:italic;font-size:13.5px;line-height:1.7;}
+  .partner-line{margin-top:26px;text-align:center;color:var(--navy);font-family:var(--display);font-size:clamp(16px,1.8vw,23px);font-weight:500;}
+  .partner-line b{color:var(--gold);font-weight:700;}
+
+  /* REVENUE MODEL (9) */
+  .rev-wrap{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,3vw,56px);align-items:center;}
+  .rev-eq{display:flex;flex-direction:column;gap:16px;}
+  .rev-row{display:flex;align-items:center;gap:16px;}
+  .rev-box{flex:1;border:1px solid var(--line);border-radius:6px;padding:18px 20px;background:var(--paper);text-align:center;}
+  .rev-box.gold{background:var(--navy);border-color:transparent;}
+  .rev-box .k{color:var(--muted);font-size:13px;font-weight:300;margin-bottom:5px;}
+  .rev-box.gold .k{color:#A9B4C8;}
+  .rev-box .v{font-family:var(--display);font-weight:700;color:var(--navy);font-size:clamp(17px,1.9vw,23px);direction:ltr;}
+  .rev-box.gold .v{color:var(--gold-bright);}
+  .rev-op{text-align:center;font-family:var(--display);font-size:24px;color:var(--gold);font-weight:700;}
+  .rev-txt h3{font-family:var(--display);color:var(--navy);font-size:clamp(20px,2.2vw,28px);margin-bottom:14px;font-weight:700;}
+  .rev-txt p{color:var(--muted);font-size:clamp(14px,1.35vw,17px);line-height:1.8;font-weight:300;}
+  .rev-txt p+p{margin-top:12px;}
+
+  /* ECONOMICS (10) */
+  .econ-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(14px,1.6vw,26px);}
+  .stat .num{font-family:var(--display);font-weight:700;font-size:clamp(29px,4.2vw,54px);color:var(--navy);line-height:1;letter-spacing:-0.02em;direction:ltr;}
+  .stat .num small{font-size:.5em;color:var(--gold);font-weight:700;}
+  .stat .cap{margin-top:11px;color:var(--muted);font-size:clamp(12.5px,1.15vw,15px);line-height:1.55;font-weight:300;}
+  .stat+.stat{border-right:1px solid var(--line);padding-right:clamp(14px,1.6vw,26px);}
+  .econ-note{margin-top:36px;padding-top:22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:28px;flex-wrap:wrap;}
+  .econ-note .roi{font-family:var(--display);font-size:clamp(18px,2.2vw,30px);color:var(--navy);font-weight:500;}
+  .econ-note .roi b{color:var(--gold);font-weight:700;direction:ltr;display:inline-block;}
+  .econ-note .disc{color:var(--faint);font-size:12.5px;max-width:42ch;line-height:1.6;font-weight:300;}
+
+  /* WHY NOW (11) */
+  .timeline{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:8px;position:relative;}
+  .phase{padding:clamp(20px,2.2vw,32px);position:relative;}
+  .phase+.phase{border-right:1px solid var(--line);}
+  .phase.now{background:var(--navy);border-radius:8px;}
+  .phase .ph-k{font-size:12px;letter-spacing:.1em;font-weight:700;color:var(--faint);}
+  .phase.now .ph-k{color:var(--gold-bright);}
+  .phase h3{font-family:var(--display);font-weight:700;color:var(--navy);font-size:clamp(18px,2vw,25px);margin:8px 0 12px;}
+  .phase.now h3{color:var(--cream);}
+  .phase p{color:var(--muted);font-size:clamp(12.5px,1.2vw,15px);line-height:1.7;font-weight:300;}
+  .phase.now p{color:#C5CEDC;}
+  .whynow-line{margin-top:28px;text-align:center;font-family:var(--display);font-size:clamp(17px,2vw,25px);color:var(--navy);font-weight:500;}
+  .whynow-line b{color:var(--gold);font-weight:700;}
+
+  /* THE ASK (12) */
+  .ask-wrap{display:grid;grid-template-columns:.85fr 1.15fr;gap:clamp(28px,3.4vw,64px);align-items:center;}
+  .ask-hero{text-align:center;border:1px solid var(--line-gold);border-radius:10px;padding:clamp(28px,3vw,48px);background:var(--paper);}
+  .ask-hero .big{font-family:var(--display);font-weight:900;font-size:clamp(48px,7vw,92px);color:var(--navy);line-height:1;direction:ltr;}
+  .ask-hero .big small{font-size:.4em;color:var(--gold);}
+  .ask-hero .for{margin-top:14px;color:var(--muted);font-size:clamp(14px,1.4vw,18px);font-weight:300;}
+  .ask-hero .for b{color:var(--gold);font-weight:700;font-family:var(--display);}
+  .use-list{display:flex;flex-direction:column;gap:16px;}
+  .use{display:flex;gap:16px;align-items:flex-start;border-bottom:1px solid var(--line);padding-bottom:16px;}
+  .use .ui{flex:0 0 auto;width:38px;height:38px;border-radius:8px;background:var(--navy);color:var(--gold-bright);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:700;}
+  .use h4{color:var(--navy);font-weight:700;font-size:clamp(15px,1.5vw,18px);margin-bottom:4px;}
+  .use p{color:var(--muted);font-size:clamp(12.5px,1.2vw,15px);line-height:1.6;font-weight:300;}
+
+  /* VISION (13) */
+  .vision-wrap{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,3.4vw,60px);align-items:center;}
+  .vision-txt h3{font-family:var(--display);color:var(--navy);font-size:clamp(22px,2.6vw,34px);font-weight:700;line-height:1.2;margin-bottom:18px;}
+  .vision-txt p{color:var(--muted);font-size:clamp(14px,1.4vw,17px);line-height:1.85;font-weight:300;}
+  .vision-txt p+p{margin-top:14px;}
+  .vision-txt b{color:var(--navy);font-weight:500;}
+  .ladder{display:flex;flex-direction:column;gap:14px;}
+  .rung{border:1px solid var(--line);border-radius:6px;padding:18px 22px;background:var(--paper);display:flex;align-items:center;gap:18px;position:relative;}
+  .rung.future{background:var(--navy);border-color:transparent;}
+  .rung .step-k{font-family:var(--display);font-weight:900;color:var(--gold);font-size:clamp(18px,2vw,26px);direction:ltr;}
+  .rung .rt{color:var(--navy);font-weight:500;font-size:clamp(14px,1.35vw,17px);}
+  .rung .rs{color:var(--muted);font-size:clamp(12px,1.1vw,14px);font-weight:300;}
+  .rung.future .rt{color:var(--cream);} .rung.future .rs{color:#A9B4C8;}
+
+  /* CLOSE (14) */
+  .close{justify-content:center;align-items:center;text-align:center;background:radial-gradient(120% 90% at 50% 0%, var(--paper) 0%, var(--cream) 55%, var(--cream-deep) 100%);}
+  .close-rule{position:absolute;inset:clamp(18px,2.6vw,38px);border:1px solid var(--line-gold);pointer-events:none;}
+  .house-art{margin-bottom:30px;}
+  .close .mono-sm{font-family:var(--display);font-weight:900;font-size:clamp(40px,6vw,76px);color:var(--gold);line-height:1;}
+  .close h2{font-size:clamp(26px,3.6vw,46px);margin-top:18px;max-width:20ch;}
+  .close .closer{margin-top:22px;color:var(--muted);font-size:clamp(15px,1.6vw,20px);max-width:44ch;line-height:1.7;font-weight:300;}
+  .close .sign{margin-top:40px;color:var(--faint);font-size:12px;letter-spacing:.18em;font-weight:500;}
+
+  /* ===== CHROME ===== */
+  .brandmark{position:fixed;top:30px;right:clamp(30px,5.4vw,82px);z-index:40;font-family:var(--display);font-weight:900;letter-spacing:.04em;font-size:15px;color:var(--gold);}
+  .brandmark span{color:var(--faint);font-weight:500;letter-spacing:.12em;font-family:var(--body);font-size:9.5px;display:block;margin-top:2px;}
+  .pagedot{position:fixed;top:34px;left:clamp(30px,5.4vw,82px);z-index:40;font-size:12px;letter-spacing:.16em;color:var(--faint);direction:ltr;}
+  .pagedot b{color:var(--gold);font-weight:700;}
+  .progress{position:fixed;bottom:0;right:0;height:3px;background:var(--gold);z-index:40;transition:width .65s ease;}
+  .nav{position:fixed;bottom:24px;left:clamp(30px,5.4vw,82px);z-index:40;display:flex;gap:9px;}
+  .nav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line-gold);background:var(--paper);color:var(--navy);cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center;transition:all .25s ease;}
+  .nav button:hover{border-color:var(--gold);color:var(--gold);background:#fff;}
+  .nav button:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
+  .nav button:disabled{opacity:.3;cursor:not-allowed;}
+  .hint{position:fixed;bottom:32px;right:clamp(30px,5.4vw,82px);z-index:40;color:var(--faint);font-size:11.5px;letter-spacing:.06em;}
+  .hint kbd{border:1px solid var(--line);border-radius:3px;padding:2px 6px;font-family:var(--body);font-size:10.5px;color:var(--muted);margin:0 2px;}
+
+  @media (max-width:820px){
+    .split,.triad,.market-wrap,.flow,.sys-grid,.trac-grid,.team-grid,.rev-wrap,.econ-grid,.timeline,.ask-wrap,.vision-wrap{grid-template-columns:1fr!important;}
+    .stat+.stat{border-right:none;padding-right:0;border-top:1px solid var(--line);padding-top:16px;}
+    .phase+.phase{border-right:none;border-top:1px solid var(--line);}
+    .step::after{display:none;}
+    .hint{display:none;}
+    .slide{overflow-y:auto;}
+  }
+  @media (prefers-reduced-motion:reduce){.slide,.reveal{transition:opacity .2s ease!important;animation:none!important;transform:none!important;}}
+</style>
+</head>
+<body>
+
+<div class="pagedot" id="pagedot"><b>01</b> / 14</div>
+
+<div class="deck" id="deck">
+
+  <!-- 1 COVER -->
+  <section class="slide cover active">
+    <div class="cover-rule"></div>
+    <div class="reveal monogram">OG</div>
+    <h1 class="reveal">נדל״ן Off-Market, מבוסס מערכות</h1>
+    <p class="reveal sub">מחברים מוכרים מוטיבציוניים עם משקיעים רציניים בקליבלנד, אוהיו — דרך טכנולוגיה ייעודית.</p>
+    <div class="reveal meta">
+      <span><i></i>קליבלנד, אוהיו</span><span><i></i>מצגת משקיעים</span><span><i></i>2026</span>
+    </div>
+  </section>
+
+  <!-- 2 PROBLEM -->
+  <section class="slide">
+    <div class="slide-head">
+      <div class="reveal eyebrow">הבעיה</div>
+      <h2 class="reveal">שני צדדים של שוק שכמעט אף פעם לא נפגשים כמו שצריך.</h2>
+      <p class="reveal lead">נדל״ן off-market רץ על קשרים ומזל. גם המוכרים וגם המשקיעים מפסידים זמן, אמון וכסף לתהליך שמעולם לא נבנה להיות מקצועי.</p>
+    </div>
+    <div class="body-zone">
+      <div class="split reveal">
+        <div class="card pcard">
+          <div class="tag">מוכרים מוטיבציוניים</div>
+          <h3>תקועים עם נכס ובלי דרך ברורה לצאת.</h3>
+          <p>בעלי בתים עייפים, נכסים בירושה, מוכרים בלחץ — אנשים שצריכים דרך מהירה, הוגנת וכנה למכור, אבל פוגשים בעיקר מתווכים אגרסיביים שהם לא סומכים עליהם.</p>
+        </div>
+        <div class="card pcard dark">
+          <div class="tag">משקיעים רציניים</div>
+          <h3>הון מוכן, אבל רעב לדילים אמיתיים.</h3>
+          <p>קונים עם מזומן וקריטריונים ברורים לא מצליחים למצוא pipeline עקבי ומסונן של הזדמנויות off-market שבאמת מתאימות למה שהם מחפשים.</p>
+        </div>
+      </div>
+      <div class="pbridge reveal">העסקה קיימת. מה שחסר זה <b>המפעיל שמחבר אותם נכון.</b></div>
+    </div>
+  </section>
+
+  <!-- 3 SOLUTION -->
+  <section class="slide">
+    <div class="slide-head">
+      <div class="reveal eyebrow">הפתרון</div>
+      <h2 class="reveal">OG Group היא הפלטפורמה שמחברת את כל הצדדים.</h2>
+      <p class="reveal lead">לא ״עוד wholesaler״, אלא חברת השקעות שמביאה מקצועיות, שקיפות וחשיבה לטווח ארוך לשוק שמעולם לא היו לו.</p>
+    </div>
+    <div class="body-zone">
+      <div class="triad reveal">
+        <div class="tri">
+          <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg></div>
+          <h3>מוכרים</h3>
+          <p>דרך מכובדת והוגנת למכור נכס במהירות, בלי לחץ ובלי משחקים.</p>
+        </div>
+        <div class="tri">
+          <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+          <h3>משקיעים</h3>
+          <p>זרם עקבי של דילים מסוננים שתואמים בדיוק לקריטריוני הקנייה שלהם.</p>
+        </div>
+        <div class="tri">
+          <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+          <h3>שותפים</h3>
+          <p>Acquisition partners ומקורות לידים שמצטרפים למנוע ומגדילים את נפח העסקאות.</p>
+        </div>
+      </div>
+      <div class="connector reveal">שלושתם מתחברים דרך <b>מערכת אחת מקצועית.</b></div>
+    </div>
+  </section>
+
+  <!-- 4 MARKET -->
+  <section class="slide">
+    <div class="slide-head">
+      <div class="reveal eyebrow">השוק</div>
+      <h2 class="reveal">מיקוד בקליבלנד — לא פיזור, אלא שליטה.</h2>
+      <p class="reveal lead">במקום לרדוף אחרי כל שוק בארה״ב, אנחנו בונים עומק והיכרות אמיתית עם אזורים ספציפיים שבהם המספרים עובדים.</p>
+    </div>
+    <div class="body-zone">
+      <div class="market-wrap reveal">
+        <div class="zips">
+          <div class="zip"><div class="code">44111</div><div class="desc"><b>West Side</b>אזור עבודה מרכזי עם ביקוש יציב ומלאי נכסים מתאים.</div></div>
+          <div class="zip"><div class="code">44109</div><div class="desc"><b>Old Brooklyn</b>שכונה עם פוטנציאל spread גבוה ומחירי כניסה נוחים.</div></div>
+          <div class="zip"><div class="code">44125</div><div class="desc"><b>Garfield Heights</b>אזור צמיחה עם עניין משקיעים ערני וקומפס איכותיים.</div></div>
+        </div>
+        <div class="market-why">
+          <h3>למה דווקא כאן</h3>
+          <ul>
+            <li>מחירי כניסה נמוכים שמשאירים מרווח רווח בריא לכל עסקה.</li>
+            <li>ביקוש משקיעים חזק לנכסי תזרים באזור המידווסט.</li>
+            <li>היכרות עומק עם הקומפס, ה-PPSF והערכים בכל ZIP.</li>
+            <li>מיקוד שמאפשר מהירות, דיוק ובניית מוניטין מקומי.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 HOW IT WORKS -->
+  <section class="slide">
+    <div class="slide-head">
+      <div class="reveal eyebrow">איך זה עובד</div>
+      <h2 class="reveal">תהליך אחד, מהליד ועד הסגירה.</h2>
+      <p class="reveal lead">כל עסקה עוברת דרך אותו מסלול מסודר ומנוהל — בלי שלבים שנופלים בין הכיסאות.</p>
+    </div>
+    <div class="body-zone">
+      <div class="flow reveal">
+        <div class="step"><div class="n">01</div><div class="ttl">איתור לידים</div><div class="d">מקורות נתונים מסוננים לפי אזור, equity ומצב.</div></div>
+        <div class="step"><div class="n">02</div><div class="ttl">שיחת מוכר</div><div class="d">אבחון מוטיבציה, מצב הנכס וצרכים אמיתיים.</div></div>
+        <div class="step"><div class="n">03</div><div class="ttl">ניתוח והצעה</div><div class="d">חישוב ARV ו-MAO, והצעה מבוססת מספרים.</div></div>
+        <div class="step"><div class="n">04</div><div class="ttl">חוזה וטייטל</div><div class="d">חתימה, פתיחת טייטל וניהול המסמכים.</div></div>
+        <div class="step"><div class="n">05</div><div class="ttl">סגירה וקונה</div><div class="d">התאמת קונה מהרשימה וסגירת העסקה.</div></div>
+      </div>
+      <div class="flow-note reveal">כל שלב מתועד ומנוהל בתוך <b>מערכת ה-OG App</b> — מהשיחה הראשונה ועד ה-closing.</div>
+    </div>
+  </section>
+
+  <!-- 6 SYSTEMS / MOAT -->
+  <section class="slide">
+    <div class="slide-head">
+      <div class="reveal eyebrow">היתרון התחרותי</div>
+      <h2 class="reveal">המערכת שמבדלת אותנו מרוב השוק.</h2>
+      <p class="reveal lead">רוב ה-wholesalers עובדים מתוך טבלאות ופתקים. אנחנו בנינו תשתית טכנולוגית ייעודית שמנהלת את כל העסק.</p>
+    </div>
+    <div class="body-zone">
+      <div class="sys-grid reveal">
+        <div class="sys">
+          <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
+          <div><h3>תקשורת אוטומטית</h3><p>כל שיחה ו-SMS עם מוכר נשמרים אוטומטית ומקושרים לליד הנכון — שום הזדמנות לא נופלת.</p></div>
+        </div>
+        <div class="sys">
+          <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2a7 7 0 0 0-7 7c0 2.38 1.19 4.47 3 5.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26c1.81-1.27 3-3.36 3-5.74a7 7 0 0 0-7-7zM9 21h6M10 23h4"/></svg></div>
+          <div><h3>ניתוח שיחות חכם</h3><p>שכבת AI שמסכמת שיחות, מזהה מוטיבציה והתנגדויות, ומציעה את הצעד הבא לאיש המכירות.</p></div>
+        </div>
+        <div class="sys">
+          <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 3v18h18M7 14l4-4 4 4 5-5"/></svg></div>
+          <div><h3>דירוג לידים</h3><p>המערכת מדרגת לידים מהחם לקר ומכוונת את הצוות למי להתקשר קודם — עבודה ממוקדת ויעילה.</p></div>
+        </div>
+        <div class="sys">
+          <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+          <div><h3>מעקב עסקאות ובקרה</h3><p>בקרת אדמין מלאה: סטטוס כל עסקה, ביצועי אנשי מכירות ו-KPI בזמן אמת.</p></div>
+        </div>
+      </div>
+      <span class="moat-tag reveal">תשתית שלא נבנית ביום — והיא כבר קיימת.</span>
+    </div>
+  </section>
+
+  <!-- 7 TRACTION -->
+  <section class="slide">
+    <div class="slide-head">
+      <div class="reveal eyebrow">מה כבר בנוי</div>
+      <h2 class="reveal">אנחנו לא מתחילים מאפס.</h2>
+      <p class="reveal lead">לפני שנכנס שקל אחד מבחוץ, כבר הקמנו את כל היסודות שצריך כדי לסגור עסקאות.</p>
+    </div>
+    <div class="body-zone">
+      <div class="trac-grid reveal">
+        <div class="trac"><div class="num">40<small>+</small></div><div class="lbl">משקיעים מסוננים בשיא מוטיבציה — מתוך 75 שאישרו והם פעילים</div></div>
+        <div class="trac"><div class="num">250</div><div class="lbl">לידים איכותיים מוכנים לעבודה</div></div>
+        <div class="trac"><div class="num">4</div><div class="lbl">אנשי מכירות בצוות, בהכשרה ובפעילות</div></div>
+      </div>
+      <div class="flow-note reveal" style="margin-top:22px;">כל ה-75 אישרו ופעילים — אך ה-<b>40</b> עברו סינון מסיבי: יש לנו את <b>כל קריטריוני ההשקעה שלהם</b> (מחירים, אזורים ומאפייני נכס), הם ענו מהר ועם מוטיבציית קנייה גבוהה. רשימה מוכנה לקבל דילים כבר עכשיו.</div>
+      <div class="trac-foot reveal" style="margin-top:18px;">
+        <div class="chip"><i>✓</i>Buyers List פעיל</div>
+        <div class="chip"><i>✓</i>חברת Title</div>
+        <div class="chip"><i>✓</i>חוזים מוכנים</div>
+        <div class="chip"><i>✓</i>1,500 לידים לתרגול הצוות</div>
+        <div class="chip"><i>✓</i>קומפס לכל ZIP</div>
+        <div class="chip"><i>✓</i>OG App</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 TEAM -->
+  <section class="slide">
+    <div class="slide-head">
+      <div class="reveal eyebrow">הצוות</div>
+      <h2 class="reveal">שני שותפים, חזון אחד.</h2>
+      <p class="reveal lead">העסק נבנה ומופעל על ידי שני מייסדים שמשלימים זה את זה — כל אחד מביא חוזק שונה לאותה מטרה.</p>
+    </div>
+    <div class="body-zone">
+      <div class="team-grid reveal">
+        <div class="founder">
+          <div class="role">מייסד שותף</div>
+          <h3>גיא בזזי</h3>
+          <p>בא מרקע יזמי עמוק — גדל בתוך עולם של עסקים, השקעות וערכים של בנייה לטווח ארוך. עבר מסע דרך שוק ההון, למד משמעת וניהול סיכונים בדרך הקשה, ובחר ביציבות של נדל״ן ונכסים. מביא מוסר עבודה בלתי מתפשר, מוטיבציה ויכולת ביצוע.</p>
+        </div>
+        <div class="founder placeholder">
+          <div class="role">מייסד שותף</div>
+          <h3>אורדוד</h3>
+          <p class="ph-note">[ שמור לסיפור של אורדoד — הרקע שלו, מה הביא אותו לעולם ה-wholesale, ומה הוא מביא לשולחן. נוסיף את החומר ברגע שיגיע. ]</p>
+        </div>
+      </div>
+      <div class="partner-line reveal">[ שמור: איך אנחנו עובדים ומשתלבים יחד כשותפים — <b>חלוקת התפקידים והחוזק המשותף.</b> ]</div>
+    </div>
+  </section>
+
+  <!-- 9 REVENUE MODEL -->
+  <section class="slide">
+    <div class="slide-head">
+      <div class="reveal eyebrow">מודל ההכנסות</div>
+      <h2 class="reveal">איך אנחנו מרוויחים על כל עסקה.</h2>
+    </div>
+    <div class="body-zone">
+      <div class="rev-wrap reveal">
+        <div class="rev-eq">
+          <div class="rev-box"><div class="k">מחיר חוזה מול המוכר</div><div class="v">Contract Price</div></div>
+          <div class="rev-op">−</div>
+          <div class="rev-box"><div class="k">מחיר מכירה לקונה</div><div class="v">Disposition Price</div></div>
+          <div class="rev-op">=</div>
+          <div class="rev-box gold"><div class="k">העמלה שלנו</div><div class="v">Assignment Fee · $10K</div></div>
+        </div>
+        <div class="rev-txt">
+          <h3>Assignment — בלי להחזיק את הנכס.</h3>
+          <p>אנחנו חותמים חוזה לרכישת הנכס מהמוכר במחיר אטרקטיבי, ואז מעבירים (assign) את הזכויות לקונה מהרשימה שלנו במחיר גבוה יותר. <b>המרווח ביניהם הוא הרווח שלנו.</b></p>
+          <p>המודל לא דורש מאיתנו לקנות את הנכס בעצמנו או להחזיק הון גדול — מה שהופך אותו למהיר, מדיד ובר-חזרה.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 ECONOMICS -->
+  <section class="slide">
+    <div class="slide-head">
+      <div class="reveal eyebrow">הכלכלה</div>
+      <h2 class="reveal">מנוע פשוט שניתן לחזור עליו.</h2>
+      <p class="reveal lead">החישוב שמרני וקל למעקב — מבוסס על עמלת assignment ממוצעת וקצב עסקאות ריאלי לאחר גיוס.</p>
+    </div>
+    <div class="body-zone">
+      <div class="econ-grid reveal">
+        <div class="stat"><div class="num"><small>$</small>10K</div><div class="cap">עמלת assignment ממוצעת לדיל</div></div>
+        <div class="stat"><div class="num">2&ndash;3</div><div class="cap">דילים בחודש כיעד, לאחר גיוס</div></div>
+        <div class="stat"><div class="num"><small>$</small>240K</div><div class="cap">הכנסה שנתית שמרנית (2 דילים בחודש)</div></div>
+        <div class="stat"><div class="num"><small>$</small>360K</div><div class="cap">פוטנציאל הכנסה שנתי (3 דילים בחודש)</div></div>
+      </div>
+      <div class="econ-note reveal">
+        <div class="roi">תשואת המשקיע על <b>$50K עבור 10%</b> &larr; <b>$24K&ndash;$36K</b> בשנה</div>
+        <div class="disc">המספרים הם תחזיות צופות פני עתיד המבוססות על יעד נפח עסקאות, ומוצגים להמחשת המודל — לא הבטחה לתוצאות.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 WHY NOW -->
+  <section class="slide">
+    <div class="slide-head">
+      <div class="reveal eyebrow">למה עכשיו</div>
+      <h2 class="reveal">נקודת הכניסה הנכונה — לא מוקדם מדי, לא מאוחר מדי.</h2>
+    </div>
+    <div class="body-zone">
+      <div class="timeline reveal">
+        <div class="phase"><div class="ph-k">מוקדם מדי</div><h3>רעיון על הנייר</h3><p>אין תשתית, אין מערכות, אין קונים. סיכון מקסימלי, הכל עוד צריך להיבנות.</p></div>
+        <div class="phase now"><div class="ph-k">בדיוק עכשיו · אנחנו כאן</div><h3>תשתית בנויה, לפני ה-scale</h3><p>כל היסודות קיימים — מערכות, קונים, צוות, חוזים. חסר רק דלק: לידים איכותיים שיניעו את המנוע.</p></div>
+        <div class="phase"><div class="ph-k">מאוחר מדי</div><h3>חברה מבוססת</h3><p>הכל כבר עובד והוכח — אבל גם ה-upside כבר מתומחר, והכניסה יקרה הרבה יותר.</p></div>
+      </div>
+      <div class="whynow-line reveal">ההשקעה נכנסת בדיוק רגע לפני שהמנוע מתחיל להניב — <b>אחרי הסיכון, לפני ה-upside.</b></div>
+    </div>
+  </section>
+
+  <!-- 12 THE ASK -->
+  <section class="slide">
+    <div class="slide-head">
+      <div class="reveal eyebrow">ההצעה</div>
+      <h2 class="reveal">מה אנחנו מגייסים — ולאן הכסף הולך.</h2>
+    </div>
+    <div class="body-zone">
+      <div class="ask-wrap reveal">
+        <div class="ask-hero">
+          <div class="big"><small>$</small>50K</div>
+          <div class="for">תמורת <b>10%</b> מהעסק</div>
+        </div>
+        <div class="use-list">
+          <div class="use"><div class="ui">1</div><div><h4>לידים איכותיים</h4><p>מעבר ממקורות בסיסיים למקורות פרימיום — הדלק שמזין את אנשי המכירות בעסקאות אמיתיות.</p></div></div>
+          <div class="use"><div class="ui">2</div><div><h4>Acquisition מקצועי</h4><p>עבודה עם איש מקצוע שתחום ה-acquisition והלידים הוא ההתמחות שלו, כדי להגדיל נפח ואיכות.</p></div></div>
+          <div class="use"><div class="ui">3</div><div><h4>הון תפעולי ל-EMD</h4><p>כספי רצינות (Earnest Money) שמופקדים על חוזים — ההון שמאפשר לתפוס ולהחזיק עסקאות עד ל-disposition.</p></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13 VISION -->
+  <section class="slide">
+    <div class="slide-head">
+      <div class="reveal eyebrow">החזון</div>
+      <h2 class="reveal">מ-Wholesale לבעלות על נכסים בארה״ב.</h2>
+    </div>
+    <div class="body-zone">
+      <div class="vision-wrap reveal">
+        <div class="vision-txt">
+          <h3>ה-Wholesale הוא הבסיס. היעד האמיתי הוא בעלות.</h3>
+          <p>כל עסקה שנסגרת בונה הון, מוניטין וזרם עסקאות. אבל החזון לטווח הארוך הוא להשתמש בהון הזה כדי <b>לרכוש נכסים בארה״ב ולהחזיק אותם בבעלותנו.</b></p>
+          <p>בעלות על נכס מניב היא הצורה היציבה ביותר של עושר: <b>נכס מוחשי שלא נעלם, תזרים שכירות קבוע מדי חודש, ועליית ערך לאורך זמן.</b> בניגוד לעמלה חד-פעמית, נכס בבעלות ממשיך לעבוד בשבילך שנה אחר שנה.</p>
+          <p>זו הדרך שבה הופכים עסק של עסקאות לעסק של נכסים — מבסיס יציב לעוד יותר יציבות.</p>
+        </div>
+        <div class="ladder">
+          <div class="rung"><div class="step-k">היום</div><div><div class="rt">Wholesale</div><div class="rs">בניית הון, מוניטין וזרם עסקאות</div></div></div>
+          <div class="rung"><div class="step-k">הבא</div><div><div class="rt">Reinvestment</div><div class="rs">הפניית רווחים לרכישת נכסים</div></div></div>
+          <div class="rung future"><div class="step-k">היעד</div><div><div class="rt">בעלות והחזקה</div><div class="rs">נכסים מניבים בבעלותנו — תזרים והון לטווח ארוך</div></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 14 CLOSE -->
+  <section class="slide close">
+    <div class="close-rule"></div>
+    <div class="reveal house-art">
+      <svg width="180" height="130" viewBox="0 0 180 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E2547"/><stop offset="1" stop-color="#071B3B"/></linearGradient></defs>
+        <!-- ground line -->
+        <line x1="14" y1="118" x2="166" y2="118" stroke="#C19A2E" stroke-width="1.5" opacity="0.5"/>
+        <!-- house body -->
+        <path d="M40 60 L90 26 L140 60 V116 H40 Z" fill="url(#g)"/>
+        <!-- roof outline -->
+        <path d="M34 63 L90 25 L146 63" stroke="#D4AF37" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+        <!-- door -->
+        <rect x="80" y="86" width="20" height="30" fill="#C19A2E" opacity="0.9"/>
+        <circle cx="96" cy="101" r="1.4" fill="#071B3B"/>
+        <!-- windows -->
+        <rect x="52" y="74" width="16" height="16" fill="none" stroke="#D4AF37" stroke-width="1.6"/>
+        <line x1="60" y1="74" x2="60" y2="90" stroke="#D4AF37" stroke-width="1"/><line x1="52" y1="82" x2="68" y2="82" stroke="#D4AF37" stroke-width="1"/>
+        <rect x="112" y="74" width="16" height="16" fill="none" stroke="#D4AF37" stroke-width="1.6"/>
+        <line x1="120" y1="74" x2="120" y2="90" stroke="#D4AF37" stroke-width="1"/><line x1="112" y1="82" x2="128" y2="82" stroke="#D4AF37" stroke-width="1"/>
+        <!-- chimney -->
+        <rect x="120" y="38" width="10" height="18" fill="#0E2547" stroke="#D4AF37" stroke-width="1.2"/>
+        <!-- key emblem -->
+        <circle cx="90" cy="56" r="0" fill="#D4AF37"/>
+      </svg>
+    </div>
+    <div class="reveal mono-sm">OG</div>
+    <h2 class="reveal">בונים את הדבר היציב באמת.</h2>
+    <p class="reveal closer">התשתית קיימת. הצוות מוכן. מה שחסר זה השותף הנכון שייכנס איתנו בדיוק ברגע הנכון.</p>
+    <div class="reveal sign">OG GROUP · REAL ESTATE WHOLESALING · CLEVELAND, OHIO</div>
+  </section>
+
+</div>
+
+<div class="brandmark" id="brandmark">OG GROUP<span>REAL ESTATE WHOLESALING</span></div>
+<div class="progress" id="progress"></div>
+<div class="hint">נווט עם <kbd>&rarr;</kbd> <kbd>&larr;</kbd></div>
+<div class="nav">
+  <button id="prev" aria-label="הקודם">&rarr;</button>
+  <button id="next" aria-label="הבא">&larr;</button>
+</div>
+
+<script>
+  const slides=[...document.querySelectorAll('.slide')];
+  const prevBtn=document.getElementById('prev');
+  const nextBtn=document.getElementById('next');
+  const progress=document.getElementById('progress');
+  const pagedot=document.getElementById('pagedot');
+  const brandmark=document.getElementById('brandmark');
+  let i=0;
+  function show(n){
+    i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach((s,idx)=>s.classList.toggle('active',idx===i));
+    progress.style.width=((i+1)/slides.length*100)+'%';
+    pagedot.innerHTML='<b>'+String(i+1).padStart(2,'0')+'</b> / '+String(slides.length).padStart(2,'0');
+    prevBtn.disabled=i===0;
+    nextBtn.disabled=i===slides.length-1;
+    const isCover=slides[i].classList.contains('cover')||slides[i].classList.contains('close');
+    brandmark.style.opacity=isCover?'0':'1';
+  }
+  nextBtn.onclick=()=>show(i+1);
+  prevBtn.onclick=()=>show(i-1);
+  document.addEventListener('keydown',e=>{
+    if(e.key==='ArrowLeft'||e.key==='PageDown'){show(i+1);}
+    if(e.key==='ArrowRight'||e.key==='PageUp'){show(i-1);}
+  });
+  show(0);
+</script>
+</body>
+</html>
